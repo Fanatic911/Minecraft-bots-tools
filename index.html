@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bot Manager</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { background: #121212; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .panel { background: #1e1e1e; padding: 20px; border-radius: 8px; width: 320px; border: 1px solid #333; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 4px; box-sizing: border-box; }
+        .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+        .slider-bg { width: 40px; height: 20px; background: #444; border-radius: 20px; position: relative; cursor: pointer; }
+        .slider-bg.active { background: #007bff; }
+        .slider-btn { width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: 0.3s; }
+        .active .slider-btn { left: 22px; }
+        button { width: 100%; padding: 10px; margin-top: 5px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        #log { height: 150px; overflow-y: auto; background: #000; padding: 10px; font-size: 11px; margin-top: 15px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="panel">
+    <input id="ip" value="localhost">
+    <input id="port" value="25565">
+    <input id="name" value="Bot">
+    <input id="count" value="10">
+    <div class="row">Proxy: <div class="slider-bg" id="useProxy" onclick="toggle(this)"></div></div>
+    <div class="row">Secure Mode: <div class="slider-bg" id="secureMode" onclick="toggle(this)"></div></div>
+    <div class="row">Infinite: <div class="slider-bg" id="infinite" onclick="toggle(this)"></div></div>
+    <div class="row">Anti-AFK: <div class="slider-bg" id="antiAfk" onclick="toggle(this)"></div></div>
+    <button style="background: #28a745;" onclick="action('launch')">START</button>
+    <button style="background: #dc3545;" onclick="action('stop')">STOP</button>
+    <div id="log"></div>
+</div>
+<script>
+    const socket = io();
+    function toggle(el) { el.classList.toggle('active'); }
+    socket.on('log', (d) => {
+        const log = document.getElementById('log');
+        if (d.reset) log.innerHTML = '';
+        log.innerHTML = `<div>> ${d.msg}</div>` + log.innerHTML;
+    });
+    async function action(type) {
+        const data = { action: type, ip: document.getElementById('ip').value, port: document.getElementById('port').value,
+            name: document.getElementById('name').value, count: document.getElementById('count').value,
+            useProxy: document.getElementById('useProxy').classList.contains('active'),
+            secureMode: document.getElementById('secureMode').classList.contains('active'),
+            infinite: document.getElementById('infinite').classList.contains('active'),
+            antiAfk: document.getElementById('antiAfk').classList.contains('active') };
+        await fetch('/action', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+    }
+</script>
+</body>
+</html>
